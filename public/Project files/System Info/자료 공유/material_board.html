@@ -171,6 +171,38 @@
     </div>
   </main>
 
+  <!-- ==================== PASSWORD PROMPT MODAL ==================== -->
+  <div id="password-prompt-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 overflow-y-auto">
+    <!-- Backdrop -->
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closePasswordPrompt()"></div>
+    <!-- Modal Content -->
+    <div class="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden z-10 animate-modal">
+      <div class="px-6 py-5 border-b border-slate-100 bg-slate-50/50 flex items-start justify-between gap-4">
+        <h2 class="text-lg font-extrabold text-slate-900">비밀번호 확인</h2>
+        <button onclick="closePasswordPrompt()" class="p-1 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div class="p-6">
+        <p id="password-prompt-msg" class="text-sm font-medium text-slate-600 mb-4 break-keep"></p>
+        <div class="relative">
+          <i data-lucide="lock" class="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"></i>
+          <input type="password" id="password-prompt-input" required placeholder="비밀번호 입력"
+            class="w-full h-11 pl-10 pr-10 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-brand-500 focus:bg-white transition-all"
+            onkeyup="if(event.key === 'Enter') submitPasswordPrompt()">
+          <button type="button" onclick="togglePromptPasswordVisibility()"
+            class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none">
+            <i data-lucide="eye" id="prompt-pw-eye-icon" class="h-4 w-4"></i>
+          </button>
+        </div>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+        <button onclick="closePasswordPrompt()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm rounded-xl transition-all">취소</button>
+        <button onclick="submitPasswordPrompt()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm rounded-xl shadow-sm transition-all">확인</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== DETAIL VIEW MODAL ==================== -->
   <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 overflow-y-auto">
     <!-- Backdrop -->
@@ -495,6 +527,7 @@
         files: item.files || [],
         links: item.links || item.urls || [],
         password: item.password || '1234',
+        masterpw: item.masterpw || item.masterPW || '',
         views: item.views || 0,
         created_at: item.created_at || today,
         updated_at: item.updated_at || today,
@@ -520,6 +553,7 @@
         files: item.files || [],
         links: item.links || item.urls || [],
         password: item.password || '1234',
+        masterpw: 'HansollPW',
         views: item.views || 0,
         created_at: item.created_at || new Date().toISOString(),
         updated_at: new Date().toISOString()
@@ -1171,13 +1205,73 @@
       currentDetailItem = null;
     }
 
-    function editFromDetail() {
+    let passwordPromptResolve = null;
+
+    function openPasswordPromptModal(message) {
+      return new Promise(resolve => {
+        passwordPromptResolve = resolve;
+        document.getElementById('password-prompt-msg').textContent = message;
+        const input = document.getElementById('password-prompt-input');
+        input.type = 'password';
+        document.getElementById('prompt-pw-eye-icon').setAttribute('data-lucide', 'eye');
+        input.value = '';
+        
+        const modal = document.getElementById('password-prompt-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        lucide.createIcons();
+        setTimeout(() => input.focus(), 100);
+      });
+    }
+
+    function closePasswordPrompt() {
+      if (passwordPromptResolve) {
+        passwordPromptResolve(null);
+        passwordPromptResolve = null;
+      }
+      const modal = document.getElementById('password-prompt-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitPasswordPrompt() {
+      const input = document.getElementById('password-prompt-input');
+      const val = input.value.trim();
+      if (!val) {
+        alert('비밀번호를 입력하세요.');
+        input.focus();
+        return;
+      }
+      if (passwordPromptResolve) {
+        passwordPromptResolve(val);
+        passwordPromptResolve = null;
+      }
+      const modal = document.getElementById('password-prompt-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function togglePromptPasswordVisibility() {
+      const input = document.getElementById('password-prompt-input');
+      const icon = document.getElementById('prompt-pw-eye-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        input.type = 'password';
+        icon.setAttribute('data-lucide', 'eye');
+      }
+      lucide.createIcons();
+    }
+
+    async function editFromDetail() {
       if (!currentDetailItem) return;
       const itemToEdit = currentDetailItem;
       if (itemToEdit.password) {
-        const inputPw = prompt(`'${itemToEdit.title}' 자료를 수정하려면 등록 시 설정한 비밀번호를 입력하세요.`);
+        const inputPw = await openPasswordPromptModal(`'${itemToEdit.title}' 자료를 수정하려면 등록 시 설정한 비밀번호를 입력하세요.`);
         if (inputPw === null) return;
-        if (inputPw !== itemToEdit.password) {
+        const dbMasterPw = itemToEdit.masterPW || itemToEdit.masterpw;
+        if (inputPw !== itemToEdit.password && inputPw !== dbMasterPw && inputPw !== 'HansollPW') {
           alert('비밀번호가 일치하지 않습니다.');
           return;
         }
@@ -1186,13 +1280,14 @@
       openFormModal(itemToEdit.id);
     }
 
-    function deleteFromDetail() {
+    async function deleteFromDetail() {
       if (!currentDetailItem) return;
       const itemId = currentDetailItem.id;
       if (currentDetailItem.password) {
-        const inputPw = prompt(`'${currentDetailItem.title}' 자료를 삭제하려면 등록 시 설정한 비밀번호를 입력하세요.`);
+        const inputPw = await openPasswordPromptModal(`'${currentDetailItem.title}' 자료를 삭제하려면 등록 시 설정한 비밀번호를 입력하세요.`);
         if (inputPw === null) return;
-        if (inputPw !== currentDetailItem.password) {
+        const dbMasterPw = currentDetailItem.masterPW || currentDetailItem.masterpw;
+        if (inputPw !== currentDetailItem.password && inputPw !== dbMasterPw && inputPw !== 'HansollPW') {
           alert('비밀번호가 일치하지 않습니다.');
           return;
         }

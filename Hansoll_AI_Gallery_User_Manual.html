@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한솔섬유 AI Gallery 사용자 매뉴얼</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: #f8fafc;
+            color: #334155;
+            scroll-behavior: smooth;
+        }
+        .prose img {
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e2e8f0;
+            margin: 1.5rem 0;
+            width: 100%;
+        }
+        .mockup-window {
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            margin: 1.5rem 0;
+        }
+        .mockup-header {
+            background-color: #f1f5f9;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            gap: 0.5rem;
+        }
+        .mockup-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .nav-link.active {
+            color: #2563eb;
+            font-weight: 700;
+            background-color: #eff6ff;
+            border-left: 4px solid #2563eb;
+        }
+    </style>
+</head>
+<body class="flex min-h-screen">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-white border-r border-slate-200 fixed h-full hidden md:block overflow-y-auto z-10">
+        <div class="p-6">
+            <div class="flex items-center gap-3 mb-8 text-blue-600">
+                <i data-lucide="book-open" class="w-8 h-8"></i>
+                <span class="text-xl font-bold tracking-tight">User Manual</span>
+            </div>
+            <nav class="space-y-1">
+                <a href="#section-1" class="nav-link block px-4 py-2.5 rounded-r-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">1. AI Gallery 란?</a>
+                <a href="#section-2" class="nav-link block px-4 py-2.5 rounded-r-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">2. 기본 화면 구성</a>
+                <a href="#section-3" class="nav-link block px-4 py-2.5 rounded-r-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">3. 메뉴 탐색 및 뷰 설정</a>
+                <a href="#section-4" class="nav-link block px-4 py-2.5 rounded-r-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">4. 편리한 통합 검색</a>
+                <a href="#section-5" class="nav-link block px-4 py-2.5 rounded-r-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">5. 메뉴 도움말 및 첨부파일</a>
+                <a href="#section-6" class="nav-link block px-4 py-2.5 rounded-r-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">6. 부서별 AI 툴 실행 방법</a>
+            </nav>
+        </div>
+        <div class="absolute bottom-0 w-full p-6 border-t border-slate-100 bg-slate-50">
+            <p class="text-xs text-slate-400 text-center font-medium">Hansoll Textile<br>AI 혁신 플랫폼</p>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 md:ml-64 p-6 md:p-12 lg:p-16 max-w-5xl">
+        
+        <!-- Header -->
+        <header class="mb-16">
+            <span class="text-blue-600 font-semibold tracking-wider uppercase text-sm">Official Documentation</span>
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 mt-2 mb-4 leading-tight">한솔섬유 AI Gallery<br>사용자 매뉴얼</h1>
+            <p class="text-lg text-slate-500">스마트한 업무 환경을 위한 AI 혁신 플랫폼의 사용 방법을 안내합니다.</p>
+        </header>
+
+        <!-- Section 1 -->
+        <section id="section-1" class="mb-20 scroll-mt-20">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2 pb-2 border-b border-slate-200">
+                <i data-lucide="sparkles" class="w-6 h-6 text-blue-500"></i> 1. AI Gallery 란?
+            </h2>
+            <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 border border-blue-100">
+                <p class="text-lg text-slate-700 leading-relaxed mb-6">
+                    <strong>한솔섬유 AI Gallery</strong>는 임직원들의 반복 업무를 자동화하고 데이터를 효율적으로 활용할 수 있도록 돕는 <span class="text-blue-600 font-bold">사내 맞춤형 통합 AI 플랫폼</span>입니다.
+                </p>
+                <div class="grid md:grid-cols-3 gap-6 mt-8">
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">
+                        <div class="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center mb-3">
+                            <i data-lucide="trending-up" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-800 mb-2">업무 생산성 향상</h3>
+                        <p class="text-sm text-slate-500">기존에 오래 걸리던 작업을 AI 툴을 통해 더 빠르고 정확하게 처리할 수 있습니다.</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">
+                        <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-3">
+                            <i data-lucide="clock" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-800 mb-2">단순 반복 업무 감소</h3>
+                        <p class="text-sm text-slate-500">반복되는 문서 작업, 데이터 검증을 자동화하여 창의적인 일에 집중할 수 있습니다.</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">
+                        <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center mb-3">
+                            <i data-lucide="zap" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-800 mb-2">의사결정 속도 향상</h3>
+                        <p class="text-sm text-slate-500">데이터를 한눈에 파악하고 분석하여 신속하고 정확한 의사결정을 지원합니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2 -->
+        <section id="section-2" class="mb-20 scroll-mt-20">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2 pb-2 border-b border-slate-200">
+                <i data-lucide="layout" class="w-6 h-6 text-blue-500"></i> 2. 기본 화면 구성
+            </h2>
+            <p class="text-slate-600 mb-6">AI Gallery에 접속하면 크게 3가지 주요 영역으로 나뉘어 있습니다.</p>
+            
+            <div class="mockup-window">
+                <div class="mockup-header">
+                    <div class="mockup-dot bg-rose-400"></div>
+                    <div class="mockup-dot bg-amber-400"></div>
+                    <div class="mockup-dot bg-emerald-400"></div>
+                </div>
+                <!-- CSS Mockup representing the layout -->
+                <div class="flex h-[400px] bg-slate-100">
+                    <!-- Sidebar Mockup -->
+                    <div class="w-1/4 bg-white border-r border-slate-200 p-4 flex flex-col gap-3 relative">
+                        <div class="absolute -left-3 top-1/2 -translate-y-1/2 bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded shadow-lg z-10 flex items-center gap-1">
+                            <span class="w-5 h-5 bg-white text-blue-600 rounded-full flex items-center justify-center">1</span> 사이드바 (메뉴 영역)
+                        </div>
+                        <div class="h-6 w-3/4 bg-slate-200 rounded mb-4"></div>
+                        <div class="h-8 w-full bg-blue-50 border border-blue-100 rounded"></div>
+                        <div class="h-8 w-full bg-slate-50 rounded"></div>
+                        <div class="h-8 w-full bg-slate-50 rounded"></div>
+                    </div>
+                    <!-- Main Content Mockup -->
+                    <div class="flex-1 flex flex-col">
+                        <!-- Header Mockup -->
+                        <div class="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-4 relative">
+                            <div class="absolute top-14 right-10 bg-rose-500 text-white text-xs font-bold px-2 py-1 rounded shadow-lg z-10 flex items-center gap-1">
+                                <span class="w-5 h-5 bg-white text-rose-500 rounded-full flex items-center justify-center">2</span> 상단바 (검색/필터)
+                            </div>
+                            <div class="h-4 w-1/3 bg-slate-200 rounded"></div>
+                            <div class="h-6 w-32 bg-slate-100 rounded-full"></div>
+                        </div>
+                        <!-- Workspace Mockup -->
+                        <div class="flex-1 p-6 relative flex items-center justify-center bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-emerald-500 text-white text-sm font-bold px-4 py-2 rounded-lg shadow-lg z-10 flex items-center gap-2">
+                                <span class="w-6 h-6 bg-white text-emerald-500 rounded-full flex items-center justify-center">3</span> 중앙 메인 화면 (작업 영역)
+                            </div>
+                            <div class="w-3/4 h-3/4 bg-white/80 backdrop-blur-sm border border-white rounded-2xl shadow-xl"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <ul class="space-y-4 mt-6">
+                <li class="flex items-start gap-3">
+                    <span class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-sm">1</span>
+                    <div>
+                        <strong class="text-slate-800">좌측 사이드바 (메뉴 영역)</strong>
+                        <p class="text-sm text-slate-500 mt-1">부서별, 카테고리별로 등록된 다양한 AI 툴 리스트를 확인하고 메뉴를 클릭하여 이동할 수 있습니다.</p>
+                    </div>
+                </li>
+                <li class="flex items-start gap-3">
+                    <span class="flex-shrink-0 w-6 h-6 bg-rose-500 text-white rounded-full flex items-center justify-center font-bold text-sm">2</span>
+                    <div>
+                        <strong class="text-slate-800">상단 메뉴바 (검색 및 유틸리티)</strong>
+                        <p class="text-sm text-slate-500 mt-1">원하는 툴을 빠르게 찾는 검색창과, 소속에 따른 메뉴를 분류하는 회사 필터(본사/해외) 버튼이 있습니다.</p>
+                    </div>
+                </li>
+                <li class="flex items-start gap-3">
+                    <span class="flex-shrink-0 w-6 h-6 bg-emerald-500 text-white rounded-full flex items-center justify-center font-bold text-sm">3</span>
+                    <div>
+                        <strong class="text-slate-800">중앙 메인 화면 (작업 영역)</strong>
+                        <p class="text-sm text-slate-500 mt-1">선택한 메뉴의 상세 개요가 표시되거나, 실제 AI 툴이 열려 작업을 진행하는 핵심 공간입니다.</p>
+                    </div>
+                </li>
+            </ul>
+        </section>
+
+        <!-- Section 3 -->
+        <section id="section-3" class="mb-20 scroll-mt-20">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2 pb-2 border-b border-slate-200">
+                <i data-lucide="compass" class="w-6 h-6 text-blue-500"></i> 3. 메뉴 탐색 및 맞춤형 뷰 설정
+            </h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex gap-4">
+                    <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center flex-shrink-0 text-blue-600">
+                        <span class="text-xs font-black animate-pulse">N</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 mb-1">최신 메뉴 확인 (N 뱃지)</h3>
+                        <p class="text-sm text-slate-500 leading-relaxed">메뉴 이름 옆에 표시된 빨간색 <strong class="text-red-500">N (New)</strong> 뱃지를 통해 최근에 새롭게 추가되거나 업데이트된 AI 툴을 한눈에 알아볼 수 있습니다.</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex gap-4">
+                    <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center flex-shrink-0 text-slate-600">
+                        <i data-lucide="toggle-left" class="w-6 h-6 text-slate-500"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 mb-1">본사/해외 필터링</h3>
+                        <p class="text-sm text-slate-500 leading-relaxed">사이드바 상단의 <strong>[본사/해외]</strong> 토글 버튼을 클릭하면, 현재 근무지에 해당하는 맞춤형 메뉴만 필터링하여 깔끔하게 모아볼 수 있습니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4 -->
+        <section id="section-4" class="mb-20 scroll-mt-20">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2 pb-2 border-b border-slate-200">
+                <i data-lucide="search" class="w-6 h-6 text-blue-500"></i> 4. 편리한 통합 검색 기능
+            </h2>
+            <p class="text-slate-600 mb-4">메뉴가 많아도 당황하지 마세요. 상단의 통합 검색(Global Search)을 통해 즉시 원하는 기능을 찾을 수 있습니다.</p>
+            
+            <div class="bg-slate-800 text-white rounded-xl p-6 relative overflow-hidden">
+                <div class="absolute right-0 top-0 opacity-10 pointer-events-none text-9xl">
+                    <i data-lucide="search" class="w-48 h-48 -mt-6 -mr-6"></i>
+                </div>
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 bg-white/10 backdrop-blur-md rounded-full px-4 py-3 border border-white/20 w-full max-w-md mb-6">
+                        <i data-lucide="search" class="w-5 h-5 text-slate-300"></i>
+                        <span class="text-slate-300 font-medium">부자재 검증...</span>
+                    </div>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i> 상단 돋보기 입력창에 키워드를 입력하세요.</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i> 엔터(Enter)를 치면 검색 결과 화면이 나타납니다.</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i> 검색 결과에서 카드 형태의 메뉴를 클릭하면 바로 이동합니다.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5 -->
+        <section id="section-5" class="mb-20 scroll-mt-20">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2 pb-2 border-b border-slate-200">
+                <i data-lucide="help-circle" class="w-6 h-6 text-blue-500"></i> 5. 메뉴 도움말 및 첨부파일
+            </h2>
+            
+            <div class="space-y-8">
+                <!-- 도움말 -->
+                <div class="flex flex-col md:flex-row gap-6 items-center">
+                    <div class="md:w-1/3 flex justify-center">
+                        <div class="w-20 h-20 bg-amber-50 rounded-2xl flex items-center justify-center border border-amber-100 shadow-sm relative group cursor-pointer hover:bg-amber-100 transition-colors">
+                            <i data-lucide="help-circle" class="w-10 h-10 text-amber-500"></i>
+                            <div class="absolute -top-12 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-800 text-white text-xs px-3 py-2 rounded-lg whitespace-nowrap shadow-lg">
+                                이 기능은 데이터를 검증하는...
+                                <div class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-slate-800 rotate-45"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:w-2/3">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">메뉴 도움말 (Tooltip)</h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            메뉴 이름 우측에 있는 <strong>물음표(?) 아이콘</strong>을 클릭하거나 마우스를 올려보세요.<br>
+                            해당 AI 툴이 어떤 역할을 하는지, 어떻게 사용해야 하는지에 대한 상세한 설명과 가이드가 말풍선 형태로 표시됩니다.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="h-px bg-slate-200 w-full my-4"></div>
+
+                <!-- 첨부파일 -->
+                <div class="flex flex-col md:flex-row gap-6 items-center">
+                    <div class="md:w-1/3 flex justify-center relative h-32 w-full">
+                        <button class="absolute bottom-4 flex items-center gap-2 px-5 py-3 bg-slate-800 text-white rounded-full shadow-xl font-bold hover:scale-105 transition-transform">
+                            <i data-lucide="paperclip" class="w-4 h-4"></i> 
+                            첨부파일 <span class="bg-white/20 px-2 py-0.5 rounded-full text-xs">2</span>
+                        </button>
+                    </div>
+                    <div class="md:w-2/3">
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">매뉴얼 및 양식 파일 다운로드</h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            특정 AI 툴 화면에 진입했을 때, 우측 하단에 떠 있는 <strong>'첨부파일'</strong> 버튼을 클릭하세요.<br>
+                            해당 툴 사용에 필요한 세부 매뉴얼 문서(PDF)나 데이터 업로드용 엑셀 양식 등을 즉시 다운로드할 수 있습니다.<br>
+                            <span class="text-sm text-slate-400 mt-2 block">※ 첨부파일이 등록되지 않은 메뉴에는 버튼이 표시되지 않습니다.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6 -->
+        <section id="section-6" class="mb-20 scroll-mt-20">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2 pb-2 border-b border-slate-200">
+                <i data-lucide="play-circle" class="w-6 h-6 text-blue-500"></i> 6. 부서별 AI 툴 실행 방법
+            </h2>
+            <p class="text-slate-600 mb-8">AI 툴의 특성에 따라 다음과 같이 3가지 방식으로 실행됩니다.</p>
+
+            <div class="space-y-6">
+                <!-- Type 1 -->
+                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col md:flex-row">
+                    <div class="md:w-48 bg-slate-50 flex items-center justify-center p-6 border-b md:border-b-0 md:border-r border-slate-200">
+                        <div class="text-center">
+                            <i data-lucide="monitor" class="w-8 h-8 text-blue-500 mx-auto mb-2"></i>
+                            <span class="font-bold text-slate-700 block">내부 화면 실행</span>
+                        </div>
+                    </div>
+                    <div class="p-6 flex-1">
+                        <h4 class="font-bold text-slate-800 text-lg mb-2">가장 일반적인 웹 툴 방식</h4>
+                        <p class="text-slate-600 text-sm">
+                            메뉴를 클릭하면 중앙 메인 화면에 툴이 즉시 표시되어 <strong>페이지 이동 없이 그 자리에서 바로 작업</strong>을 진행할 수 있습니다.<br>
+                            <span class="text-slate-400 text-xs mt-1 block">예) 좌석배치도, PO Diff Analyzer 등</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Type 2 -->
+                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col md:flex-row">
+                    <div class="md:w-48 bg-slate-50 flex items-center justify-center p-6 border-b md:border-b-0 md:border-r border-slate-200">
+                        <div class="text-center">
+                            <i data-lucide="external-link" class="w-8 h-8 text-indigo-500 mx-auto mb-2"></i>
+                            <span class="font-bold text-slate-700 block">새 창(외부) 실행</span>
+                        </div>
+                    </div>
+                    <div class="p-6 flex-1">
+                        <h4 class="font-bold text-slate-800 text-lg mb-2">외부 연동 서비스 툴</h4>
+                        <p class="text-slate-600 text-sm">
+                            보안 정책이나 외부 시스템 사정상(예: Claude.ai) 웹사이트 내부에 띄울 수 없는 툴입니다.<br>
+                            메뉴 클릭 시 나오는 안내 화면에서 <strong>[새 창으로 열기]</strong> 또는 <strong>[이동하기]</strong> 버튼을 누르면 안전하게 새 브라우저 창 팝업으로 열립니다.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Type 3 -->
+                <div class="bg-white rounded-xl border border-rose-100 overflow-hidden flex flex-col md:flex-row shadow-sm">
+                    <div class="md:w-48 bg-rose-50 flex items-center justify-center p-6 border-b md:border-b-0 md:border-r border-rose-100">
+                        <div class="text-center">
+                            <i data-lucide="download" class="w-8 h-8 text-rose-500 mx-auto mb-2"></i>
+                            <span class="font-bold text-slate-700 block">PC 실행형 (.bat)</span>
+                        </div>
+                    </div>
+                    <div class="p-6 flex-1">
+                        <h4 class="font-bold text-slate-800 text-lg mb-2">고사양 파이썬 스크립트 툴</h4>
+                        <p class="text-slate-600 text-sm mb-3">
+                            웹 브라우저의 한계로 인해 내 PC의 리소스를 사용해야 하는 무거운 데이터 처리 툴입니다. (예: CMPH Recap Tool)<br>
+                            중앙 화면의 안내에 따라 <strong>[실행 파일(.bat) 다운로드]</strong> 버튼을 눌러 파일을 받습니다.
+                        </p>
+                        <div class="bg-rose-50 border border-rose-100 rounded-lg p-3 text-xs text-rose-700 flex items-start gap-2">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                            <p><strong>주의사항:</strong> 다운로드 받은 .bat 파일을 윈도우 폴더에서 더블클릭하여 실행하세요. 엣지나 크롬 브라우저에서 '안전하지 않은 파일' 경고가 뜰 경우 안심하시고 <strong>[유지/실행]</strong>을 선택하시면 됩니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-24 pt-8 border-t border-slate-200 text-center">
+            <h3 class="text-xl font-bold text-slate-800 mb-2">각 부서의 AI 도전이 한솔섬유의 미래를 만듭니다.</h3>
+            <p class="text-slate-500 text-sm mb-6">시스템 오류 및 새로운 기능 제안은 언제든지 IT부 또는 담당 관리자에게 문의해주세요.</p>
+            <p class="text-slate-400 text-xs">&copy; Hansoll Textile AI Platform. All rights reserved.</p>
+        </footer>
+
+    </main>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Simple ScrollSpy logic for Sidebar
+        document.addEventListener("DOMContentLoaded", function() {
+            const links = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section');
+
+            function changeLinkState() {
+                let index = sections.length;
+                while(--index && window.scrollY + 100 < sections[index].offsetTop) {}
+                
+                links.forEach((link) => link.classList.remove('active'));
+                
+                // Add active class to corresponding link
+                if(index >= 0 && index < sections.length) {
+                    const id = sections[index].id;
+                    const activeLink = document.querySelector(`.nav-link[href="#${id}"]`);
+                    if(activeLink) {
+                        activeLink.classList.add('active');
+                    }
+                }
+            }
+
+            changeLinkState();
+            window.addEventListener('scroll', changeLinkState);
+        });
+    </script>
+</body>
+</html>
