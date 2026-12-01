@@ -1736,6 +1736,57 @@
       }
     }
 
+    // [TEMP-LOGIN-START] 임시 ID/PW(GOLD) 일반 사용자 로그인 처리 (추후 삭제 예정)
+    function applyTempGuestUI(userId) {
+      const displayName = userId || sessionStorage.getItem('ms_displayName') || 'GOLD';
+      const displayDep = sessionStorage.getItem('ms_department') || 'Guest';
+
+      document.body.classList.remove('is-logged-out');
+
+      const userInfoEl = document.getElementById('header-user-info');
+      const userContainer = document.getElementById('header-user-info-container');
+      if (userInfoEl && userContainer) {
+        userInfoEl.innerText = `${displayDep} / ${displayName}`;
+        userContainer.classList.remove('hidden');
+      }
+
+      // 일반 사용자 권한 강제 적용 (관리자/수정 버튼 숨김)
+      const adminBtn = document.getElementById('header-admin-btn');
+      const detailEditBtn = document.getElementById('detail-edit-btn');
+      if (adminBtn) adminBtn.style.display = 'none';
+      if (detailEditBtn) detailEditBtn.style.display = 'none';
+    }
+
+    window.handleTempGuestLogin = async function(userId) {
+      if (userId !== 'GOLD') return;
+
+      sessionStorage.setItem('isTempGuestLogin', 'true');
+      sessionStorage.setItem('isPortalSessionActive', 'true');
+      sessionStorage.setItem('isLoggedIn', 'true');
+      sessionStorage.setItem('userNameId', userId);
+      sessionStorage.setItem('ms_department', 'Guest');
+      sessionStorage.setItem('ms_displayName', userId);
+      sessionStorage.setItem('yn_open', 'Y');
+      sessionStorage.setItem('ynOpenFetched', 'true');
+      sessionStorage.setItem('user_cl_company', 'HQ');
+      sessionStorage.setItem('currentClCompany', 'HQ');
+      currentClCompany = 'HQ';
+
+      applyTempGuestUI(userId);
+
+      window.isPortalInitialized = true;
+      await loadMenuData(true);
+      renderDashboard();
+    };
+
+    window.addEventListener('message', (event) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data && event.data.type === 'TEMP_GUEST_LOGIN' && event.data.userId === 'GOLD') {
+        window.handleTempGuestLogin('GOLD');
+      }
+    });
+    // [TEMP-LOGIN-END]
+
     // Initialize application
     async function initializeApp() {
       lucide.createIcons();
@@ -1758,6 +1809,10 @@
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
         const errorDesc = hashParams.get('error_description');
         alert("Microsoft 연동 에러 발생: " + errorDesc);
+        // [TEMP-LOGIN-START] MS 연동 실패 시 임시 ID/PW 입력창 자동 표시
+        sessionStorage.setItem('openTempLoginModal', 'true');
+        sessionStorage.setItem('tempLoginNotice', 'Microsoft 계정 로그인에 실패했습니다. 임시 계정이 있다면 ID/PW로 로그인해 주세요.');
+        // [TEMP-LOGIN-END]
         // 에러를 본 후 해시 지우기
         window.history.replaceState(null, null, ' ');
       }
@@ -1860,6 +1915,10 @@
             console.warn("부서 정보가 없습니다. 정상적인 로그인 정보 획득에 실패하여 강제 로그아웃 합니다.");
             sessionStorage.clear();
             localStorage.clear();
+            // [TEMP-LOGIN-START]
+            sessionStorage.setItem('openTempLoginModal', 'true');
+            sessionStorage.setItem('tempLoginNotice', '사내 계정 정보를 확인할 수 없습니다. 임시 계정이 있다면 ID/PW로 로그인해 주세요.');
+            // [TEMP-LOGIN-END]
             window.supabaseClient.auth.signOut().catch(() => {});
             window.location.href = window.location.pathname + "?logout=success&t=" + new Date().getTime();
             return; // 이후 로직 실행 중단
@@ -1909,6 +1968,10 @@
                     }
                     sessionStorage.clear();
                     localStorage.clear();
+                    // [TEMP-LOGIN-START]
+                    sessionStorage.setItem('openTempLoginModal', 'true');
+                    sessionStorage.setItem('tempLoginNotice', '사내 사용자 정보가 등록되지 않았습니다. 임시 계정이 있다면 ID/PW로 로그인해 주세요.');
+                    // [TEMP-LOGIN-END]
                     alert("사용자 정보가 등록되지 않았습니다. 관리자에게 문의하세요.");
                     window.location.href = window.location.pathname + "?logout=success&t=" + new Date().getTime();
                     return;
@@ -1937,6 +2000,10 @@
                       }
                       sessionStorage.clear();
                       localStorage.clear();
+                      // [TEMP-LOGIN-START]
+                      sessionStorage.setItem('openTempLoginModal', 'true');
+                      sessionStorage.setItem('tempLoginNotice', '해당 계정은 접근 권한이 없습니다. 임시 계정이 있다면 ID/PW로 로그인해 주세요.');
+                      // [TEMP-LOGIN-END]
                       alert("해당 페이지에 대한 권한이 없습니다.");
                       window.location.href = window.location.pathname + "?logout=success&t=" + new Date().getTime();
                       return;
@@ -1967,6 +2034,12 @@
             }
           }
         } else {
+          // [TEMP-LOGIN-START] 임시 로그인 세션 유지 중이면 로그아웃 처리 건너뜀
+          if (sessionStorage.getItem('isTempGuestLogin') === 'true') {
+            applyTempGuestUI(sessionStorage.getItem('ms_displayName') || 'GOLD');
+            return;
+          }
+          // [TEMP-LOGIN-END]
           sessionStorage.removeItem('isLoggedIn');
           Object.keys(sessionStorage).forEach(key => {
             if (key.startsWith('particle_shown_')) sessionStorage.removeItem(key);
@@ -1986,6 +2059,26 @@
       // Initial check
       const { data: { session } } = await window.supabaseClient.auth.getSession();
       if (!session) {
+        // [TEMP-LOGIN-START] 새로고침 시 임시 로그인 세션 복원
+        if (sessionStorage.getItem('isTempGuestLogin') === 'true') {
+          applyTempGuestUI(sessionStorage.getItem('ms_displayName') || 'GOLD');
+          if (!window.isPortalInitialized) {
+            window.isPortalInitialized = true;
+            await loadMenuData(true);
+            const savedStateStr = sessionStorage.getItem('savedNavState');
+            if (savedStateStr) {
+              try {
+                restoreState(JSON.parse(savedStateStr));
+              } catch (e) {
+                renderDashboard();
+              }
+            } else {
+              renderDashboard();
+            }
+          }
+          return;
+        }
+        // [TEMP-LOGIN-END]
         Object.keys(sessionStorage).forEach(key => {
           if (key.startsWith('particle_shown_')) sessionStorage.removeItem(key);
         });

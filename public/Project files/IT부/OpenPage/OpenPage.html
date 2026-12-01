@@ -613,8 +613,56 @@
       const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
       const [resetKey, setResetKey] = useState(0);
       const [showLogin, setShowLogin] = useState(false);
+      // [TEMP-LOGIN-START] 임시 ID/PW 로그인 상태 (추후 삭제 예정)
+      const [showTempLogin, setShowTempLogin] = useState(false);
+      const [tempId, setTempId] = useState('');
+      const [tempPw, setTempPw] = useState('');
+      const [tempError, setTempError] = useState('');
+      const [tempNotice, setTempNotice] = useState('');
+      // [TEMP-LOGIN-END]
       const [dynamicPhrases, setDynamicPhrases] = useState(ALL_PHRASES);
       const [leafMenus, setLeafMenus] = useState([]);
+
+      // [TEMP-LOGIN-START] MS 로그인 실패 후 복귀 시 자동으로 임시 ID/PW 입력창 표시
+      useEffect(() => {
+        try {
+          const shouldOpenTemp = sessionStorage.getItem('openTempLoginModal') === 'true';
+          if (shouldOpenTemp) {
+            const notice = sessionStorage.getItem('tempLoginNotice') || '';
+            sessionStorage.removeItem('openTempLoginModal');
+            sessionStorage.removeItem('tempLoginNotice');
+            setStage('subtext');
+            setShowLogin(true);
+            setShowTempLogin(true);
+            setTempNotice(notice);
+          }
+        } catch (e) {
+          console.warn("Failed to check temp login flag", e);
+        }
+      }, []);
+
+      const handleTempLoginSubmit = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const inputId = tempId.trim();
+        const inputPw = tempPw;
+        if (inputId === 'GOLD' && inputPw === 'HUMAN') {
+          setTempError('');
+          try {
+            if (window.parent && typeof window.parent.handleTempGuestLogin === 'function') {
+              window.parent.handleTempGuestLogin('GOLD');
+            } else if (window.parent) {
+              window.parent.postMessage({ type: 'TEMP_GUEST_LOGIN', userId: 'GOLD' }, window.location.origin);
+            }
+          } catch (err) {
+            console.error('임시 로그인 처리 중 오류:', err);
+            setTempError('로그인 처리 중 오류가 발생했습니다.');
+          }
+        } else {
+          setTempError('아이디 또는 비밀번호가 일치하지 않습니다.');
+        }
+      };
+      // [TEMP-LOGIN-END]
 
       // Fetch menu data from parent portal
       useEffect(() => {
@@ -790,7 +838,16 @@
                 >
                   {/* Close button */}
                   <button 
-                    onClick={() => setShowLogin(false)}
+                    onClick={() => {
+                      setShowLogin(false);
+                      // [TEMP-LOGIN-START]
+                      setShowTempLogin(false);
+                      setTempId('');
+                      setTempPw('');
+                      setTempError('');
+                      setTempNotice('');
+                      // [TEMP-LOGIN-END]
+                    }}
                     className="absolute top-6 right-6 text-white/50 hover:text-white transition-colors"
                   >
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -825,76 +882,158 @@
                     transition={{ delay: 0.2 }}
                     className="bg-[#132226] border border-white/60 p-8 sm:p-10 rounded-[1.5rem] flex flex-col items-center justify-center max-w-[420px] w-[90%] shadow-[0_20px_60px_rgba(0,0,0,0.6)] relative"
                   >
-                    {/* Description */}
-                    <div class="text-center mb-8">
-                      <p class="text-[#8B9F9A] text-[15px] leading-relaxed">
-                        한솔섬유 임직원 전용 포털입니다.<br/>
-                        회사 Microsoft 계정으로 로그인해 주세요.
-                      </p>
-                    </div>
-
-                    {/* Features */}
-                    <div class="w-full space-y-4 mb-8">
-                      <div class="flex items-center gap-4 text-[14px] text-[#8B9F9A]">
-                        <div class="w-8 h-8 rounded-lg bg-[#1D3230] flex items-center justify-center shrink-0">
-                          <svg class="w-4 h-4 text-[#539E6D]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    {/* [TEMP-LOGIN-START] 임시 ID/PW 입력 모드 분기 (추후 삭제 시 !showTempLogin 내부만 남기면 됨) */}
+                    {!showTempLogin ? (
+                      <>
+                        {/* Description */}
+                        <div class="text-center mb-8">
+                          <p class="text-[#8B9F9A] text-[15px] leading-relaxed">
+                            한솔섬유 임직원 전용 포털입니다.<br/>
+                            회사 Microsoft 계정으로 로그인해 주세요.
+                          </p>
                         </div>
-                        <span class="font-medium">부서별 AI 혁신 사례 및 프롬프트 아카이브</span>
-                      </div>
-                      <div class="flex items-center gap-4 text-[14px] text-[#8B9F9A]">
-                        <div class="w-8 h-8 rounded-lg bg-[#1D3230] flex items-center justify-center shrink-0">
-                          <svg class="w-4 h-4 text-[#539E6D]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                        </div>
-                        <span class="font-medium">전사 AI 프로젝트 통합 검색</span>
-                      </div>
-                      <div class="flex items-center gap-4 text-[14px] text-[#8B9F9A]">
-                        <div class="w-8 h-8 rounded-lg bg-[#1D3230] flex items-center justify-center shrink-0">
-                          <svg class="w-4 h-4 text-[#539E6D]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.956 11.956 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                        </div>
-                        <span class="font-medium">회사 계정 기반 안전한 보안 인증</span>
-                      </div>
-                    </div>
 
-                    <div class="w-full">
-                      <button 
-                        onClick={async (e) => {
-                          e.preventDefault();
-                          const supabaseUrl = 'https://yuklsrhmcbdanswxysrw.supabase.co';
-                          const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1a2xzcmhtY2JkYW5zd3h5c3J3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNTgwODQsImV4cCI6MjA5NjYzNDA4NH0.PEgzBsLD6Or7P32ao6LaKgSmf-SE1ay829eFQpkzhgE';
-                          const supabase = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
+                        {/* Features */}
+                        <div class="w-full space-y-4 mb-8">
+                          <div class="flex items-center gap-4 text-[14px] text-[#8B9F9A]">
+                            <div class="w-8 h-8 rounded-lg bg-[#1D3230] flex items-center justify-center shrink-0">
+                              <svg class="w-4 h-4 text-[#539E6D]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                            </div>
+                            <span class="font-medium">부서별 AI 혁신 사례 및 프롬프트 아카이브</span>
+                          </div>
+                          <div class="flex items-center gap-4 text-[14px] text-[#8B9F9A]">
+                            <div class="w-8 h-8 rounded-lg bg-[#1D3230] flex items-center justify-center shrink-0">
+                              <svg class="w-4 h-4 text-[#539E6D]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            </div>
+                            <span class="font-medium">전사 AI 프로젝트 통합 검색</span>
+                          </div>
+                          <div class="flex items-center gap-4 text-[14px] text-[#8B9F9A]">
+                            <div class="w-8 h-8 rounded-lg bg-[#1D3230] flex items-center justify-center shrink-0">
+                              <svg class="w-4 h-4 text-[#539E6D]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.956 11.956 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                            </div>
+                            <span class="font-medium">회사 계정 기반 안전한 보안 인증</span>
+                          </div>
+                        </div>
 
-                          try {
-                            const { data, error } = await supabase.auth.signInWithOAuth({
-                              provider: 'azure',
-                              options: {
-                                scopes: 'email profile User.Read',
-                                redirectTo: window.parent.location.origin + window.parent.location.pathname,
-                                skipBrowserRedirect: true,
+                        <div class="w-full">
+                          <button 
+                            onClick={async (e) => {
+                              e.preventDefault();
+                              const supabaseUrl = 'https://yuklsrhmcbdanswxysrw.supabase.co';
+                              const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1a2xzcmhtY2JkYW5zd3h5c3J3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNTgwODQsImV4cCI6MjA5NjYzNDA4NH0.PEgzBsLD6Or7P32ao6LaKgSmf-SE1ay829eFQpkzhgE';
+                              const supabase = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
+
+                              try {
+                                const { data, error } = await supabase.auth.signInWithOAuth({
+                                  provider: 'azure',
+                                  options: {
+                                    scopes: 'email profile User.Read',
+                                    redirectTo: window.parent.location.origin + window.parent.location.pathname,
+                                    skipBrowserRedirect: true,
+                                  }
+                                });
+
+                                if (error) {
+                                  alert('로그인 오류: ' + error.message);
+                                } else if (data && data.url) {
+                                  window.parent.location.href = data.url;
+                                } else {
+                                  alert('오류: Microsoft 로그인 주소를 받아오지 못했습니다.');
+                                }
+                              } catch (err) {
+                                alert('예외 발생: ' + err.message);
                               }
-                            });
+                            }}
+                            class="w-full py-3.5 bg-[#539E6D] hover:bg-[#438359] text-white font-bold rounded-xl transition-all shadow-[0_4px_15px_rgba(83,158,109,0.3)] flex items-center justify-center gap-3 text-[15px] hover:-translate-y-0.5"
+                          >
+                            <svg class="w-5 h-5" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg">
+                              <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
+                              <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+                              <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
+                              <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+                            </svg>
+                            Microsoft 계정으로 로그인
+                          </button>
 
-                            if (error) {
-                              alert('로그인 오류: ' + error.message);
-                            } else if (data && data.url) {
-                              window.parent.location.href = data.url;
-                            } else {
-                              alert('오류: Microsoft 로그인 주소를 받아오지 못했습니다.');
-                            }
-                          } catch (err) {
-                            alert('예외 발생: ' + err.message);
-                          }
-                        }}
-                        class="w-full py-3.5 bg-[#539E6D] hover:bg-[#438359] text-white font-bold rounded-xl transition-all shadow-[0_4px_15px_rgba(83,158,109,0.3)] flex items-center justify-center gap-3 text-[15px] hover:-translate-y-0.5"
-                      >
-                        <svg class="w-5 h-5" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg">
-                          <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
-                          <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
-                          <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
-                          <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
-                        </svg>
-                        Microsoft 계정으로 로그인
-                      </button>
-                    </div>
+                          {/* 임시 계정 보조 링크 */}
+                          <div className="mt-4 text-center">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setShowTempLogin(true);
+                                setTempError('');
+                                setTempNotice('');
+                              }}
+                              className="text-[12px] text-[#708E85] hover:text-[#D0F4E2] underline underline-offset-4 transition-colors cursor-pointer"
+                            >
+                              사내 계정이 없으신가요? 임시 계정으로 로그인
+                            </button>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <form onSubmit={handleTempLoginSubmit} onClick={(e) => e.stopPropagation()} className="w-full select-text cursor-default">
+                        <div className="text-center mb-6">
+                          <h4 className="text-[#D0F4E2] text-[17px] font-bold mb-1.5">임시 계정 로그인</h4>
+                          <p className="text-[#8B9F9A] text-[13px] leading-relaxed">
+                            {tempNotice || '발급받은 임시 아이디와 비밀번호를 입력해 주세요.'}
+                          </p>
+                        </div>
+
+                        <div className="space-y-3 mb-5">
+                          <div>
+                            <label className="block text-[12px] font-semibold text-[#8B9F9A] mb-1.5">아이디</label>
+                            <input
+                              type="text"
+                              value={tempId}
+                              onChange={(e) => { setTempId(e.target.value); setTempError(''); }}
+                              placeholder="아이디 입력"
+                              autoFocus
+                              autoComplete="username"
+                              className="w-full px-4 py-3 rounded-xl bg-[#0D1A1E] border border-[#265342] text-white text-[14px] placeholder-[#5B756E] outline-none focus:border-[#539E6D] focus:ring-1 focus:ring-[#539E6D] transition-all"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[12px] font-semibold text-[#8B9F9A] mb-1.5">비밀번호</label>
+                            <input
+                              type="password"
+                              value={tempPw}
+                              onChange={(e) => { setTempPw(e.target.value); setTempError(''); }}
+                              placeholder="비밀번호 입력"
+                              autoComplete="current-password"
+                              className="w-full px-4 py-3 rounded-xl bg-[#0D1A1E] border border-[#265342] text-white text-[14px] placeholder-[#5B756E] outline-none focus:border-[#539E6D] focus:ring-1 focus:ring-[#539E6D] transition-all"
+                            />
+                          </div>
+                        </div>
+
+                        {tempError && (
+                          <p className="text-rose-400 text-[12px] font-medium text-center mb-4">{tempError}</p>
+                        )}
+
+                        <button
+                          type="submit"
+                          className="w-full py-3.5 bg-[#539E6D] hover:bg-[#438359] text-white font-bold rounded-xl transition-all shadow-[0_4px_15px_rgba(83,158,109,0.3)] flex items-center justify-center text-[15px] hover:-translate-y-0.5 cursor-pointer"
+                        >
+                          로그인
+                        </button>
+
+                        <div className="mt-4 text-center">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowTempLogin(false);
+                              setTempError('');
+                              setTempNotice('');
+                            }}
+                            className="text-[12px] text-[#708E85] hover:text-[#D0F4E2] underline underline-offset-4 transition-colors cursor-pointer"
+                          >
+                            ← Microsoft 계정 로그인으로 돌아가기
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                    {/* [TEMP-LOGIN-END] */}
 
                     {/* Copyright */}
                     <div class="absolute -bottom-12 w-full text-center pointer-events-none">
