@@ -613,7 +613,9 @@
       const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
       const [resetKey, setResetKey] = useState(0);
       const [showLogin, setShowLogin] = useState(false);
-      // [TEMP-LOGIN-START] 임시 ID/PW 로그인 상태 (추후 삭제 예정)
+      // [TEMP-LOGIN-START] 임시 ID/PW 로그인 UI (화면 숨김 유지, 등록된 계정 없음)
+      const ENABLE_TEMP_LOGIN_UI = false;
+      const TEMP_ACCOUNTS = {}; // 현재 허용된 임시 계정 없음
       const [showTempLogin, setShowTempLogin] = useState(false);
       const [tempId, setTempId] = useState('');
       const [tempPw, setTempPw] = useState('');
@@ -623,36 +625,24 @@
       const [dynamicPhrases, setDynamicPhrases] = useState(ALL_PHRASES);
       const [leafMenus, setLeafMenus] = useState([]);
 
-      // [TEMP-LOGIN-START] MS 로그인 실패 후 복귀 시 자동으로 임시 ID/PW 입력창 표시
-      useEffect(() => {
-        try {
-          const shouldOpenTemp = sessionStorage.getItem('openTempLoginModal') === 'true';
-          if (shouldOpenTemp) {
-            const notice = sessionStorage.getItem('tempLoginNotice') || '';
-            sessionStorage.removeItem('openTempLoginModal');
-            sessionStorage.removeItem('tempLoginNotice');
-            setStage('subtext');
-            setShowLogin(true);
-            setShowTempLogin(true);
-            setTempNotice(notice);
-          }
-        } catch (e) {
-          console.warn("Failed to check temp login flag", e);
-        }
-      }, []);
-
+      // [TEMP-LOGIN-START] 임시 로그인 제출 처리 (현재 등록된 계정 없음 - 비활성화)
       const handleTempLoginSubmit = (e) => {
         e.preventDefault();
         e.stopPropagation();
         const inputId = tempId.trim();
         const inputPw = tempPw;
-        if (inputId === 'GOLD' && inputPw === 'HUMAN') {
+        if (
+          ENABLE_TEMP_LOGIN_UI &&
+          inputId &&
+          Object.prototype.hasOwnProperty.call(TEMP_ACCOUNTS, inputId) &&
+          TEMP_ACCOUNTS[inputId] === inputPw
+        ) {
           setTempError('');
           try {
             if (window.parent && typeof window.parent.handleTempGuestLogin === 'function') {
-              window.parent.handleTempGuestLogin('GOLD');
+              window.parent.handleTempGuestLogin(inputId);
             } else if (window.parent) {
-              window.parent.postMessage({ type: 'TEMP_GUEST_LOGIN', userId: 'GOLD' }, window.location.origin);
+              window.parent.postMessage({ type: 'TEMP_GUEST_LOGIN', userId: inputId }, window.location.origin);
             }
           } catch (err) {
             console.error('임시 로그인 처리 중 오류:', err);
@@ -882,8 +872,8 @@
                     transition={{ delay: 0.2 }}
                     className="bg-[#132226] border border-white/60 p-8 sm:p-10 rounded-[1.5rem] flex flex-col items-center justify-center max-w-[420px] w-[90%] shadow-[0_20px_60px_rgba(0,0,0,0.6)] relative"
                   >
-                    {/* [TEMP-LOGIN-START] 임시 ID/PW 입력 모드 분기 (추후 삭제 시 !showTempLogin 내부만 남기면 됨) */}
-                    {!showTempLogin ? (
+                    {/* [TEMP-LOGIN-START] 임시 ID/PW 입력 UI (ENABLE_TEMP_LOGIN_UI=false로 화면에서 숨김 유지) */}
+                    {!(ENABLE_TEMP_LOGIN_UI && showTempLogin) ? (
                       <>
                         {/* Description */}
                         <div class="text-center mb-8">
@@ -955,21 +945,23 @@
                             Microsoft 계정으로 로그인
                           </button>
 
-                          {/* 임시 계정 보조 링크 */}
-                          <div className="mt-4 text-center">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setShowTempLogin(true);
-                                setTempError('');
-                                setTempNotice('');
-                              }}
-                              className="text-[12px] text-[#708E85] hover:text-[#D0F4E2] underline underline-offset-4 transition-colors cursor-pointer"
-                            >
-                              사내 계정이 없으신가요? 임시 계정으로 로그인
-                            </button>
-                          </div>
+                          {/* 임시 계정 보조 링크 (ENABLE_TEMP_LOGIN_UI=true 시 노출) */}
+                          {ENABLE_TEMP_LOGIN_UI && (
+                            <div className="mt-4 text-center">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setShowTempLogin(true);
+                                  setTempError('');
+                                  setTempNotice('');
+                                }}
+                                className="text-[12px] text-[#708E85] hover:text-[#D0F4E2] underline underline-offset-4 transition-colors cursor-pointer"
+                              >
+                                사내 계정이 없으신가요? 임시 계정으로 로그인
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </>
                     ) : (
